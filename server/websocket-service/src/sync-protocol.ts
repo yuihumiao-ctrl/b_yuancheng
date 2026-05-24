@@ -19,8 +19,8 @@ export interface SyncEvent extends SyncMessage {
 
 export class SyncProtocol {
   constructor(
-    private redisClient: RedisClientType,
-    private redisPub: RedisClientType
+    private redisClient: any,
+    private redisPub: any
   ) {}
 
   async handleSyncEvent(

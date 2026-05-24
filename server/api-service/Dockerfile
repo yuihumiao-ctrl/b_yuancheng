@@ -5,12 +5,11 @@ WORKDIR /app
 # 安装依赖
 RUN apk add --no-cache git
 
-# 复制go mod文件
-COPY go.mod ./
-RUN go mod download
-
-# 复制源代码
+# 复制所有文件
 COPY . .
+
+# 下载依赖并生成go.sum
+RUN go mod download && go mod tidy
 
 # 编译
 RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main ./cmd/main.go

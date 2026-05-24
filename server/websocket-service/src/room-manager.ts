@@ -9,9 +9,9 @@ export interface RoomState {
 
 export class RoomManager {
   constructor(
-    private redisClient: RedisClientType,
-    private redisPub: RedisClientType,
-    private redisSub: RedisClientType
+    private redisClient: any,
+    private redisPub: any,
+    private redisSub: any
   ) {}
 
   async getRoomState(roomId: string): Promise<RoomState | null> {

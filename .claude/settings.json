@@ -3,7 +3,13 @@
     "allow": [
       "Read(//mnt/d/ycshiping_code/server/**)",
       "Bash(go mod *)",
-      "PowerShell(New-Item -Path \"d:\\\\ycshiping_code\\\\server\\\\api-service\\\\go.sum\" -ItemType File -Force)"
+      "PowerShell(New-Item -Path \"d:\\\\ycshiping_code\\\\server\\\\api-service\\\\go.sum\" -ItemType File -Force)",
+      "PowerShell(\\(Get-Content d:\\\\ycshiping_code\\\\server\\\\shared\\\\docker-compose.yml\\) -replace '- \"80:80\"', '- \"8000:80\"' | Set-Content d:\\\\ycshiping_code\\\\server\\\\shared\\\\docker-compose.yml)",
+      "PowerShell(docker-compose -f d:\\\\ycshiping_code\\\\server\\\\shared\\\\docker-compose.yml ps)",
+      "PowerShell(curl http://localhost:8080/health)",
+      "PowerShell(Invoke-WebRequest -Uri http://localhost:8080/health -UseBasicParsing)",
+      "PowerShell(Invoke-WebRequest -Uri http://localhost:8080/api/v1/rooms -Method POST -ContentType \"application/json\" -Body '{\"hostId\":\"test-user-1\",\"videoId\":\"BV1xx411c7mD\",\"videoTitle\":\"Test Video\",\"roomName\":\"Test Room\"}')",
+      "PowerShell(Invoke-WebRequest -Uri http://localhost:8080/api/v1/rooms -Method POST -ContentType \"application/json\" -Body '{\"room_name\":\"Test Room\",\"video_id\":\"BV1xx411c7mD\",\"control_mode\":\"OWNER_ONLY\",\"is_public\":true}')"
     ]
   }
 }
