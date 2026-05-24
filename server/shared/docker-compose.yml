@@ -1,0 +1,89 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: watchparty-postgres
+    environment:
+      POSTGRES_DB: watchparty
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d watchparty"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: watchparty-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api-service:
+    build:
+      context: ../api-service
+      dockerfile: Dockerfile
+    container_name: watchparty-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://admin:password@postgres:5432/watchparty?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      PORT: 8080
+      GIN_MODE: debug
+    restart: unless-stopped
+
+  websocket-service:
+    build:
+      context: ../websocket-service
+      dockerfile: Dockerfile
+    container_name: watchparty-websocket
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+      NODE_ENV: development
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: watchparty-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-service
+      - websocket-service
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: watchparty-network

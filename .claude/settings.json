@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//mnt/d/ycshiping_code/server/**)",
+      "Bash(go mod *)",
+      "PowerShell(New-Item -Path \"d:\\\\ycshiping_code\\\\server\\\\api-service\\\\go.sum\" -ItemType File -Force)"
+    ]
+  }
+}
